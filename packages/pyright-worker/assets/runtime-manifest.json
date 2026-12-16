@@ -1,6 +1,6 @@
 {
   "$schema": "runtime-manifest.schema.json",
-  "runtimeId": "@mp-typing/pyright-worker@0.4.9+sha256.b6f08ac9bb95138d77c500ced0ae981ba7549c974dfe70d6c6bc41f81c51371b",
+  "runtimeId": "@mp-typing/pyright-worker@0.4.9+sha256.8c1529f8b2e43376eae79e085b9c9d4f1071103412fc20bf5dc3f1a0054c6655",
   "schemaVersion": 1,
   "package": {
     "name": "@mp-typing/pyright-worker",
@@ -8,15 +8,15 @@
   },
   "worker": {
     "url": "../dist/pyright_worker.js",
-    "size": 5398632,
-    "sha256": "b8ec10cd2a86a1aaead0ffcfac9311787e50f5af784189e92e3461a17b0d5e95"
+    "size": 5770035,
+    "sha256": "b8c9a40e6b3a3e0c1caff7b6893bdd445406c0c38d721f0e05aefb1dbbb245ba"
   },
-  "pyrightVersion": "1.1.412",
+  "pyrightVersion": "1.1.414",
   "typeshed": {
-    "identity": "pyright@1.1.412/typeshed-fallback",
+    "identity": "pyright@1.1.414/typeshed-fallback",
     "url": "typeshed-fallback.zip",
-    "size": 593836,
-    "sha256": "bc9f9529931540a04e0a849d44d4ef4cca43f0db1a3a266a65641b70ecc1a91e"
+    "size": 732183,
+    "sha256": "dd4a75e1e9ddd197d4669dfcc614a48d45c04058e5fd2f353606ef0d6beea4ab"
   },
   "controlProtocol": {
     "minimumVersion": 1,

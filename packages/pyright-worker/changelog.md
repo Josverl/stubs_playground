@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Upgraded the bundled Pyright engine from 1.1.412 to 1.1.414 and refreshed its
+  matching typeshed archive and production runtime manifest.
+- Aligned the TOML parser and LSP libraries with the upgraded engine.
+
 ### Fixed
 
 - Preserved custom `/workspace` import roots in generated Pyright configuration,

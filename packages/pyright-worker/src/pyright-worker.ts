@@ -34,8 +34,8 @@ import defaultBoardStubsZip from "../assets/stubs-rp2.zip";
 import {
     BrowserMessageReader,
     BrowserMessageWriter,
+    createConnection,
 } from "vscode-languageserver/browser";
-import { createConnection } from "vscode-languageserver/node";
 
 import { PyrightServer } from "pyright/packages/pyright-internal/src/server";
 
@@ -604,9 +604,6 @@ async function handleInitServer(msg: MsgInitServer) {
             }
         };
 
-        // Note: createConnection from vscode-languageserver/node is used
-        // because PyrightServer expects a Node-style connection.
-        // The BrowserMessageReader/Writer bridge the gap.
         const connection = createConnection(reader, writer);
 
         // Create PyrightServer — this is the core Pyright engine

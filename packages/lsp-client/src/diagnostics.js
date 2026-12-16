@@ -19,6 +19,7 @@ import { Prec, StateEffect } from '@codemirror/state';
 import {
     createDebouncedPublisher,
     convertLSPDiagnostic,
+    diagnosticMessageText,
     lspSeverityToString,
     runNextDiagnostic,
     runPreviousDiagnostic,
@@ -54,7 +55,7 @@ function workspaceDiagnostic(uri, diagnostic) {
         character: (diagnostic.range?.start?.character ?? 0) + 1,
         endLine: (diagnostic.range?.end?.line ?? diagnostic.range?.start?.line ?? 0) + 1,
         endCharacter: (diagnostic.range?.end?.character ?? diagnostic.range?.start?.character ?? 0) + 1,
-        message: diagnostic.message || '',
+        message: diagnosticMessageText(diagnostic.message || ''),
         severity: lspSeverityToString(diagnostic.severity),
         source: diagnostic.code ? `${sourceName}: ${diagnostic.code}` : sourceName,
     };

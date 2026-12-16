@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Normalized markup diagnostic messages to text for compatibility with the LSP
+  libraries used by Pyright 1.1.414, preserving string diagnostic APIs.
+
 ## 0.3.7 - 2026-09-22
 
 ### Fixed

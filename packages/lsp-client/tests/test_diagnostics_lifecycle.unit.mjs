@@ -21,6 +21,30 @@ const FILE_URI = 'file:///workspace/main.py';
 const RENAMED_FILE_URI = 'file:///workspace/app.py';
 const UNOPENED_FILE_URI = 'file:///workspace/lib/unopened.py';
 
+test('workspace diagnostics expose markup message text as a string', () => {
+    const client = new SimpleLSPClient();
+    const snapshots = [];
+    const subscription = createWorkspaceDiagnosticsSubscription(
+        client,
+        diagnostics => snapshots.push(diagnostics),
+    );
+    try {
+        client.handleNotification('textDocument/publishDiagnostics', {
+            uri: FILE_URI,
+            diagnostics: [{
+                range: {
+                    start: { line: 0, character: 0 },
+                    end: { line: 0, character: 1 },
+                },
+                message: { kind: 'markdown', value: '**message**' },
+            }],
+        });
+        assert.equal(snapshots.at(-1)[0].message, '**message**');
+    } finally {
+        subscription.destroy();
+    }
+});
+
 test('diagnostic debounce publishes only the latest result after idle time', () => {
     const scheduled = [];
     const published = [];

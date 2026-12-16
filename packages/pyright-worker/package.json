@@ -25,7 +25,7 @@
     "typecheck": "tsc --noEmit -p ../../tsconfig.json"
   },
   "devDependencies": {
-    "pyright": "git+https://github.com/microsoft/pyright.git#1.1.412"
+    "pyright": "git+https://github.com/microsoft/pyright.git#1.1.414"
   },
   "types": "./src/messages.d.ts",
   "exports": {

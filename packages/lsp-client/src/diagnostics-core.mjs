@@ -43,6 +43,14 @@ export function positionToOffset(doc, position) {
 }
 
 /**
+ * @param {import('vscode-languageserver-types').Diagnostic['message']} message - LSP message.
+ * @returns {string} Message text for diagnostics consumers.
+ */
+export function diagnosticMessageText(message) {
+    return typeof message === 'string' ? message : message.value;
+}
+
+/**
  * Convert LSP diagnostic to CodeMirror diagnostic.
  *
  * @param {import('vscode-languageserver-types').Diagnostic} lspDiag - Published LSP diagnostic.
@@ -65,7 +73,7 @@ export function convertLSPDiagnostic(lspDiag, doc) {
         from,
         to,
         severity,
-        message: lspDiag.message,
+        message: diagnosticMessageText(lspDiag.message),
         source
     };
 }

@@ -116,6 +116,20 @@ test('convertLSPDiagnostic appends code to source when present', () => {
     assert.equal(converted.to, 5);
     assert.equal(converted.severity, 'error');
     assert.equal(converted.source, 'Pyright: reportOptionalMemberAccess');
+    assert.equal(converted.message, 'Test message with code');
+});
+
+test('convertLSPDiagnostic preserves markup message text', () => {
+    for (const kind of ['plaintext', 'markdown']) {
+        const converted = convertLSPDiagnostic({
+            range: {
+                start: { line: 0, character: 0 },
+                end: { line: 0, character: 1 },
+            },
+            message: { kind, value: '**message**' },
+        }, makeDoc(['value']));
+        assert.equal(converted.message, '**message**');
+    }
 });
 
 test('convertLSPDiagnostic keeps source unchanged when code is missing', () => {
