@@ -66,7 +66,7 @@ Important `initServer` properties:
 | `pythonVersion` | Python `X.Y` version. |
 | `extraStubPackages` | Host-supplied type-only files mounted under `/extra/<package>`. |
 | `extraStubArchives` | Verified type-only ZIP overlays; unsafe paths, runtime Python, invalid UTF-8, excessive files, and excessive extracted bytes are rejected. |
-| `extraPaths` | Additional absolute import roots. |
+| `extraPaths` | Additional absolute import roots under `/workspace` or `/extra`. They are normalized relative to `/workspace` in generated Pyright configuration; custom workspace roots such as `/workspace/rom/lib` are preserved. |
 
 ## Raw control messages
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Preserved custom `/workspace` import roots in generated Pyright configuration,
+  including ROMFS-shaped `rom` and `rom/lib` libraries supplied by clients.
+
 ## 0.4.9 - 2026-09-22
 
 ### Fixed

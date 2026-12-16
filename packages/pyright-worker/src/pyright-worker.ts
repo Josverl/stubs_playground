@@ -54,6 +54,7 @@ import type {
     WorkerMessage,
 } from "./messages";
 import { logVerbose, setVerboseOutput } from "./logging";
+import { normalizeExtraPaths } from "./extra-paths";
 import { loadVerifiedAsset } from "./verified-assets";
 import {
     activeCachedStubPackages,
@@ -195,15 +196,6 @@ function writeWorkspaceFiles(files: Record<string, string> = {}) {
     }
 }
 
-// Trim trailing separators with a linear scan to avoid regex backtracking on user input.
-function trimTrailingChar(value: string, char: string): string {
-    let end = value.length;
-    while (end > 0 && value[end - 1] === char) {
-        end -= 1;
-    }
-    return value.slice(0, end);
-}
-
 // Remove leading and trailing package separators after normalization collapses mixed runs.
 function trimEdgeSeparators(value: string): string {
     let start = 0;
@@ -300,16 +292,7 @@ function writePyprojectToml(options: {
         verboseOutput = false,
         extraPaths = [],
     } = options;
-    const normalizedExtraPaths = Array.from(new Set(
-        (extraPaths || [])
-            .filter((p) => typeof p === 'string' && p.startsWith('/extra/'))
-            .map((p) => {
-                const trimmed = trimTrailingChar(p, '/');
-                const packageName = trimmed.slice('/extra/'.length);
-                return packageName ? `../extra/${packageName}` : null;
-            })
-            .filter((p): p is string => Boolean(p))
-    ));
+    const normalizedExtraPaths = normalizeExtraPaths(extraPaths || []);
 
 
     const resolvedTypeshedPath = typeshedPath === "/typeshed-fallback"
@@ -338,7 +321,7 @@ function writePyprojectToml(options: {
         typeshedPath: resolvedTypeshedPath,
         stubPath: "/typings",
         include: ["."], // relative to /workspace
-        extraPaths: ["", ".", "lib", ...normalizedExtraPaths],
+        extraPaths: Array.from(new Set(["", ".", "lib", ...normalizedExtraPaths])),
         pythonPlatform: "Linux",
         pythonVersion: resolvedPythonVersion,
         ignore: ["/typings","/typeshed-*"], // relative to /workspace

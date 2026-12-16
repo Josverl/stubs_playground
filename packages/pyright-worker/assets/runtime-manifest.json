@@ -1,6 +1,6 @@
 {
   "$schema": "runtime-manifest.schema.json",
-  "runtimeId": "@mp-typing/pyright-worker@0.4.9+sha256.40fda9e169b74c86e9affdbc010cf1be3eff9f86ec48e83a59d0fd8253743d67",
+  "runtimeId": "@mp-typing/pyright-worker@0.4.9+sha256.b6f08ac9bb95138d77c500ced0ae981ba7549c974dfe70d6c6bc41f81c51371b",
   "schemaVersion": 1,
   "package": {
     "name": "@mp-typing/pyright-worker",
@@ -8,8 +8,8 @@
   },
   "worker": {
     "url": "../dist/pyright_worker.js",
-    "size": 5398650,
-    "sha256": "a7b9277eb425b046bd681af388d742f89da5251a7811887b1436accf2aa8cdf8"
+    "size": 5398632,
+    "sha256": "b8ec10cd2a86a1aaead0ffcfac9311787e50f5af784189e92e3461a17b0d5e95"
   },
   "pyrightVersion": "1.1.412",
   "typeshed": {
