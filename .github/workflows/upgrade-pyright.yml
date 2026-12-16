@@ -1,0 +1,107 @@
+name: Monthly Pyright upgrade
+
+on:
+  schedule:
+    - cron: "23 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: monthly-pyright-upgrade
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Check for an upgrade already awaiting review
+        id: pending
+        run: |
+          set -euo pipefail
+          pending=$(gh pr list --state open --base "${{ github.event.repository.default_branch }}" \
+            --json headRefName --jq '.[] | select(.headRefName | startswith("automation/pyright-")) | .headRefName')
+          if [ -n "$pending" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "An upgrade PR is already awaiting review: $pending" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Setup Node.js
+        if: steps.pending.outputs.exists != 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Select a stable Pyright release after its three-day cooldown
+        if: steps.pending.outputs.exists != 'true'
+        id: upgrade
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp 'repos/microsoft/pyright/releases?per_page=100' > "$RUNNER_TEMP/pyright-releases.json"
+          node scripts/upgrade-pyright.mjs "$RUNNER_TEMP/pyright-releases.json"
+
+      - name: Install uv
+        if: steps.upgrade.outputs.upgraded == 'true'
+        uses: astral-sh/setup-uv@v8.1.0
+
+      - name: Refresh dependencies, matching typeshed, and generated metadata
+        if: steps.upgrade.outputs.upgraded == 'true'
+        run: |
+          npm install --ignore-scripts
+          npm run build:typeshed
+          npm run generate:component-config
+          npm run build:worker
+          npm run check:runtime-manifest
+          node --test scripts/upgrade-pyright.test.mjs
+          npm run test:unit
+          uv run --extra test pytest packages/pyright-worker/tests -m unit -v
+
+      - name: Open upgrade PR and explicitly start its full test suite
+        if: steps.upgrade.outputs.upgraded == 'true'
+        env:
+          PYRIGHT_VERSION: ${{ steps.upgrade.outputs.pyright_version }}
+          WORKER_VERSION: ${{ steps.upgrade.outputs.worker_version }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          branch="automation/pyright-${PYRIGHT_VERSION}-worker-${WORKER_VERSION}"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json packages/pyright-worker/package.json \
+            packages/pyright-worker/changelog.md packages/pyright-worker/assets \
+            apps/playground/package.json apps/playground/component-config.generated.js
+          git commit -m "build(worker): upgrade Pyright to ${PYRIGHT_VERSION}" \
+            -m "Release @mp-typing/pyright-worker@${WORKER_VERSION} after approval and merge."
+          git push origin "$branch"
+          printf '%s\n' \
+            "Upgrades the bundled Pyright engine to **${PYRIGHT_VERSION}** after a 72-hour cooldown." \
+            "" \
+            "Bumps the worker patch to **${WORKER_VERSION}**, refreshes matching typeshed and runtime metadata, and keeps the playground dependency aligned." \
+            "" \
+            "The Tests workflow is dispatched explicitly because PRs created with GITHUB_TOKEN do not trigger pull_request workflows." \
+            "After approval and merge, the release workflow reruns all tests, publishes to npm, and creates a published GitHub release noting Pyright ${PYRIGHT_VERSION}." \
+            > "$RUNNER_TEMP/pyright-pr.md"
+          url=$(gh pr create --base "$DEFAULT_BRANCH" --head "$branch" \
+            --title "build(worker): upgrade Pyright to ${PYRIGHT_VERSION}" \
+            --body-file "$RUNNER_TEMP/pyright-pr.md")
+          echo "Upgrade PR: $url" >> "$GITHUB_STEP_SUMMARY"
+          gh workflow run test.yml --ref "$branch"
+
+      - name: No eligible upgrade
+        if: steps.upgrade.outputs.upgraded == 'false'
+        run: echo "No newer stable Pyright release has completed the 72-hour cooldown." >> "$GITHUB_STEP_SUMMARY"

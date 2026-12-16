@@ -1,10 +1,10 @@
 {
   "$schema": "runtime-manifest.schema.json",
-  "runtimeId": "@mp-typing/pyright-worker@0.4.9+sha256.8c1529f8b2e43376eae79e085b9c9d4f1071103412fc20bf5dc3f1a0054c6655",
+  "runtimeId": "@mp-typing/pyright-worker@0.4.10+sha256.fb1a1002bef235ee97ead8f87b475c66aa323a910589c3e5d72b9b32142ea36d",
   "schemaVersion": 1,
   "package": {
     "name": "@mp-typing/pyright-worker",
-    "version": "0.4.9"
+    "version": "0.4.10"
   },
   "worker": {
     "url": "../dist/pyright_worker.js",
