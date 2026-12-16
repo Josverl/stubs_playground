@@ -71,3 +71,4 @@ ViperIDE/
 .beads-credential-key
 .beads/proxieddb/
 .beads/interactions.jsonl
+.beads.gate.lock
